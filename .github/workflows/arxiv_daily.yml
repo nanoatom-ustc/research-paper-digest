@@ -15,19 +15,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  send-digest:
+  update-digest:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Checkout durable delivery history
+      - name: Checkout paper history
         uses: actions/checkout@v4
         with:
           ref: digest-history
           path: .digest-history
 
-      - name: Validate delivery history
+      - name: Validate paper history
         run: test -f .digest-history/sent_papers.json
 
       - name: Set up Python
@@ -41,10 +41,6 @@ jobs:
       - name: Run paper digest
         env:
           SENT_HISTORY_PATH: .digest-history/sent_papers.json
-          EMAIL_SENDER: ${{ secrets.EMAIL_SENDER }}
-          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
-          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
-
           FETCH_DAYS: ${{ vars.FETCH_DAYS || '2' }}
           MAX_RESULTS: ${{ vars.MAX_RESULTS || '20' }}
           SEARCH_KEYWORDS: ${{ vars.SEARCH_KEYWORDS || 'tweezer array,neutral atom,neutral atoms,PIC,microring,nanofiber,surface force' }}
@@ -58,9 +54,8 @@ jobs:
           CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO || '' }}
         run: python main.py
 
-      # An incomplete-source run exits nonzero after sending its warning digest.
-      # Persist accepted papers even then, so rerunning does not repeat them.
-      - name: Save delivery history
+      # Publish papers from working sources even if another source failed.
+      - name: Save paper history
         if: ${{ always() && !cancelled() }}
         working-directory: .digest-history
         run: |
@@ -68,6 +63,6 @@ jobs:
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Record successfully delivered papers"
+            git commit -m "Update paper index for the digest reader"
             git push origin HEAD:digest-history
           fi

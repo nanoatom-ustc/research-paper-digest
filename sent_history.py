@@ -1,4 +1,4 @@
-"""Durable identities of papers accepted by SMTP; no email addresses or abstracts."""
+"""Durable paper identifiers shared with the digest reader."""
 import hashlib
 import json
 import os
@@ -54,7 +54,7 @@ class SentHistory:
             if (not isinstance(data, dict) or data.get("version") != 1
                     or not isinstance(data.get("keys"), list)
                     or any(not isinstance(key, str) or not key for key in data["keys"])):
-                raise ValueError("Invalid sent-paper history; refusing to resend")
+                raise ValueError("Invalid paper history; refusing to overwrite it")
             self.keys = set(data["keys"])
 
     def select(self, papers, limit):
@@ -82,7 +82,7 @@ class SentHistory:
                 self.selected_keys.update(keys)
         return selected
 
-    def record_sent(self):
+    def save(self):
         self.keys.update(self.selected_keys)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         fd, temporary = tempfile.mkstemp(dir=self.path.parent, prefix=".sent-", suffix=".json")
@@ -96,3 +96,6 @@ class SentHistory:
         finally:
             if os.path.exists(temporary):
                 os.unlink(temporary)
+
+    # Support older callers of the history module.
+    record_sent = save

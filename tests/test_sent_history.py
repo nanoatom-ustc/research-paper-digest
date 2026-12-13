@@ -23,7 +23,7 @@ class HistoryTests(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
 
-    def digest(self, papers, success=True, failed=False):
+    def digest(self, papers, failed=False):
         with patch("main.Config.SEARCH_SOURCES", []):
             digest = PaperDailyDigest()
         fetcher = Mock(source_name="arXiv")
@@ -33,39 +33,36 @@ class HistoryTests(unittest.TestCase):
             broken = Mock(source_name="APS")
             broken.fetch_recent_papers.side_effect = RuntimeError("offline")
             digest.fetchers.append(broken)
-        digest.email_sender = Mock()
-        digest.email_sender.send_digest.return_value = success
         return digest
 
-    def test_second_run_does_not_resend_and_keeps_new_papers(self):
-        first = self.digest([paper(1)])
-        self.assertTrue(first.run())
-        second = self.digest([paper(1), paper(2)])
-        self.assertTrue(second.run())
-        self.assertEqual(second.email_sender.send_digest.call_args.args[0], [paper(2)])
+    def test_second_run_extends_existing_reader_index(self):
+        self.path.write_text('{"version": 1, "keys": ["arxiv:2610.00001"]}')
+        self.assertTrue(self.digest([paper(1), paper(2)]).run())
+        self.assertEqual(json.loads(self.path.read_text()), {
+            "version": 1, "keys": ["arxiv:2610.00001", "arxiv:2610.00002"]
+        })
 
-    def test_failed_mail_is_not_marked_and_can_be_retried(self):
-        self.assertFalse(self.digest([paper(1)], success=False).run())
-        self.assertFalse(self.path.exists())
-        retry = self.digest([paper(1)])
-        self.assertTrue(retry.run())
-        self.assertEqual(retry.email_sender.send_digest.call_args.args[0], [paper(1)])
+    def test_new_alias_saved_even_if_no_new_papers(self):
+        self.assertTrue(self.digest([paper(1)]).run())
+        self.assertTrue(self.digest([paper(1, doi="10.1234/new")]).run())
+        self.assertEqual(SentHistory(self.path).keys, {"arxiv:2610.00001", "doi:10.1234/new"})
 
-    def test_partial_source_mail_records_delivered_papers(self):
+    def test_partial_source_results_survive_retry(self):
         self.assertFalse(self.digest([paper(1)], failed=True).run())
-        recovered = self.digest([paper(1)])
-        self.assertTrue(recovered.run())
-        self.assertEqual(recovered.email_sender.send_digest.call_args.args[0], [])
+        self.assertEqual(SentHistory(self.path).keys, paper_keys(paper(1)))
+        self.assertTrue(self.digest([paper(1)]).run())
+        self.assertEqual(SentHistory(self.path).keys, paper_keys(paper(1)))
 
-    def test_filter_precedes_limit_and_unsent_overflow_is_not_recorded(self):
+    def test_filter_precedes_limit_and_overflow_is_not_recorded(self):
         with patch("main.Config.MAX_RESULTS", 1):
             self.assertTrue(self.digest([paper(3)]).run())
             second = self.digest([paper(3), paper(2), paper(1)])
             self.assertTrue(second.run())
-            self.assertEqual(second.email_sender.send_digest.call_args.args[0], [paper(2)])
+            self.assertEqual(SentHistory(self.path).keys, paper_keys(paper(3)) | paper_keys(paper(2)))
             third = self.digest([paper(3), paper(2), paper(1)])
             self.assertTrue(third.run())
-            self.assertEqual(third.email_sender.send_digest.call_args.args[0], [paper(1)])
+            self.assertEqual(len(SentHistory(self.path).keys), 3)
+            self.assertIn("arxiv:2610.00001", SentHistory(self.path).keys)
 
     def test_doi_and_arxiv_versions_normalized(self):
         first = paper(1, doi="HTTPS://DOI.ORG/10.1234/AbC ")
@@ -91,13 +88,12 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(paper_keys({"id": "quant-ph/0601001v1"}),
                          paper_keys({"arxiv_url": "https://arxiv.org/abs/quant-ph/0601001v3"}))
 
-    def test_corrupt_history_fails_before_fetch_or_mail(self):
+    def test_corrupt_history_fails_before_fetch_or_write(self):
         for content in ('{', '{"version":2,"keys":[]}', '{"version":1,"keys":[4]}'):
             self.path.write_text(content)
             digest = self.digest([paper(1)])
             self.assertFalse(digest.run())
             digest.fetchers[0].fetch_recent_papers.assert_not_called()
-            digest.email_sender.send_digest.assert_not_called()
             self.assertEqual(self.path.read_text(), content)
 
     def test_save_failure_is_visible_and_preserves_previous_history(self):

@@ -8,10 +8,8 @@ from aps_fetcher import APSFetcher
 from arxiv_fetcher import ArxivFetcher
 from config import Config
 from crossref_fetcher import CrossrefFetchError
-from email_sender import EmailSender
 from nature_fetcher import NatureFetcher
 from optica_fetcher import OpticaFetcher
-from paper_utils import generate_summary
 from science_fetcher import ScienceFetcher
 from sent_history import SentHistory
 
@@ -34,7 +32,6 @@ class PaperDailyDigest:
             "optica": OpticaFetcher,
         }
         self.fetchers = [factories[source]() for source in Config.SEARCH_SOURCES]
-        self.email_sender = EmailSender()
         self.failed_sources = []
 
     def fetch_papers(self, days_back):
@@ -67,27 +64,11 @@ class PaperDailyDigest:
             candidates = self.fetch_papers(days_back)
             papers = history.select(candidates, Config.MAX_RESULTS)
             logger.info("Selected %s new papers from %s candidates", len(papers), len(candidates))
-            summaries = [generate_summary(paper) for paper in papers]
-
+            # Publish partial results and any new aliases for existing papers.
+            history.save()
             if self.failed_sources:
                 logger.error("Digest is incomplete; failed sources: %s", ", ".join(self.failed_sources))
-            if papers:
-                logger.info("Found %s matching papers", len(papers))
-            elif not self.failed_sources:
-                logger.info("No matching papers found; sending an empty digest notice")
-
-            # Keep the original two-argument call for successful fetches.
-            options = {"failed_sources": self.failed_sources} if self.failed_sources else {}
-            if not self.email_sender.send_digest(papers, summaries, **options):
-                logger.error("Email sending failed")
                 return False
-            # Even an incomplete-source warning email may contain papers.
-            # Record those accepted by SMTP before reporting the source failure.
-            history.record_sent()
-            if self.failed_sources:
-                logger.error("Warning digest sent, but task failed because source data is incomplete")
-                return False
-            logger.info("Task completed; sent digest for %s papers", len(papers))
             return True
         except Exception as exc:
             logger.exception("Task failed: %s", exc)

@@ -15,10 +15,6 @@ def _csv_env(name, default=""):
 
 
 class Config:
-    EMAIL_SENDER = os.getenv("EMAIL_SENDER")
-    EMAIL_PASSWORD = os.getenv("EMAIL_PASSWORD")
-    RECIPIENT_EMAIL = os.getenv("RECIPIENT_EMAIL")
-
     FETCH_DAYS = int(os.getenv("FETCH_DAYS", 1))
     MAX_RESULTS = int(os.getenv("MAX_RESULTS", 50))
 
@@ -54,9 +50,6 @@ class Config:
 
     @classmethod
     def validate(cls):
-        if not cls.EMAIL_SENDER or not cls.EMAIL_PASSWORD or not cls.RECIPIENT_EMAIL:
-            raise ValueError("邮箱配置不完整，请检查 .env 文件或 GitHub Secrets")
-
         supported_sources = {"arxiv", "aps", "nature", "science", "optica"}
         unknown_sources = set(cls.SEARCH_SOURCES) - supported_sources
         if unknown_sources:
