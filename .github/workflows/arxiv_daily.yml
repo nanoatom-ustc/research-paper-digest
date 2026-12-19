@@ -43,12 +43,12 @@ jobs:
           SENT_HISTORY_PATH: .digest-history/sent_papers.json
           FETCH_DAYS: ${{ vars.FETCH_DAYS || '2' }}
           MAX_RESULTS: ${{ vars.MAX_RESULTS || '20' }}
-          SEARCH_KEYWORDS: ${{ vars.SEARCH_KEYWORDS || 'tweezer array,neutral atom,neutral atoms,PIC,microring,nanofiber,surface force' }}
+          SEARCH_KEYWORDS: ${{ vars.SEARCH_KEYWORDS || 'tweezer array,neutral atom,neutral atoms,PIC,microring,nanofiber,surface force,nanophotonic interface,atomic sensing,alkali vapor,vapor cell' }}
           SEARCH_SOURCES: ${{ vars.SEARCH_SOURCES || 'arxiv,aps,nature,science,optica' }}
           SEARCH_CATEGORIES: ${{ vars.SEARCH_CATEGORIES || '' }}
           APS_JOURNALS: ${{ vars.APS_JOURNALS || '' }}
           APS_EXCLUDE_JOURNALS: ${{ vars.APS_EXCLUDE_JOURNALS || 'Physical Review B,Physical Review D,PRB,PRD' }}
-          NATURE_JOURNALS: ${{ vars.NATURE_JOURNALS || 'Nature,Nature Physics,Nature Photonics,Nature Communications,npj Quantum Information,Nature Reviews Physics' }}
+          NATURE_JOURNALS: ${{ vars.NATURE_JOURNALS || 'Nature,Nature Physics,Nature Photonics,Nature Communications,npj Quantum Information,Nature Reviews Physics,Microsystems & Nanoengineering' }}
           SCIENCE_JOURNALS: ${{ vars.SCIENCE_JOURNALS || 'Science,Science Advances' }}
           OPTICA_JOURNALS: ${{ vars.OPTICA_JOURNALS || 'Optica' }}
           CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO || '' }}

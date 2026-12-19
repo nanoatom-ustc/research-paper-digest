@@ -20,7 +20,7 @@ class Config:
 
     SEARCH_KEYWORDS = _csv_env(
         "SEARCH_KEYWORDS",
-        "tweezer array,neutral atom,neutral atoms,PIC,microring,nanofiber,surface force",
+        "tweezer array,neutral atom,neutral atoms,PIC,microring,nanofiber,surface force,nanophotonic interface,atomic sensing,alkali vapor,vapor cell",
     )
 
     SEARCH_SOURCES = [
@@ -34,7 +34,7 @@ class Config:
     NATURE_JOURNALS = _csv_env(
         "NATURE_JOURNALS",
         "Nature,Nature Physics,Nature Photonics,Nature Communications,"
-        "npj Quantum Information,Nature Reviews Physics",
+        "npj Quantum Information,Nature Reviews Physics,Microsystems & Nanoengineering",
     )
     SCIENCE_JOURNALS = _csv_env("SCIENCE_JOURNALS", "Science,Science Advances")
     OPTICA_JOURNALS = _csv_env("OPTICA_JOURNALS", "Optica,Optics Express")

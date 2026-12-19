@@ -36,6 +36,23 @@ _KEYWORD_ALIASES = {
     "microring": ("microring", "microrings", "micro ring", "micro rings"),
     "nanofiber": ("nanofiber", "nanofibers", "nano fiber", "nano fibers"),
     "surface force": ("surface force", "surface forces"),
+    "nanophotonic interface": (
+        "nanophotonic interface",
+        "nanophotonic interfaces",
+    ),
+    "atomic sensing": ("atomic sensing",),
+    "alkali vapor": (
+        "alkali vapor",
+        "alkali vapors",
+        "alkali vapour",
+        "alkali vapours",
+    ),
+    "vapor cell": (
+        "vapor cell",
+        "vapor cells",
+        "vapour cell",
+        "vapour cells",
+    ),
 }
 
 

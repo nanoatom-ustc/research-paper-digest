@@ -192,6 +192,24 @@ class PublisherFetcherTests(unittest.TestCase):
         )
         self.assertEqual(papers, [])
 
+    @patch("nature_fetcher.Config.SEARCH_KEYWORDS", ["nanophotonic interface"])
+    @patch("nature_fetcher.Config.NATURE_JOURNALS", ["Microsystems & Nanoengineering"])
+    def test_nature_unescapes_html_entities_in_journal_title(self):
+        item = {
+            "DOI": "10.1038/s41378-026-01438-3",
+            "title": ["Reconfigurable chip-scale nanophotonic interface for atomic sensing"],
+            "container-title": ["Microsystems &amp; Nanoengineering"],
+            "author": [{"given": "Yuting", "family": "Xu"}],
+            "published-online": {"date-parts": [[2026, 12, 11]]},
+            "URL": "https://doi.org/10.1038/s41378-026-01438-3",
+        }
+        papers = NatureFetcher(session=FakeSession([item])).fetch_recent_papers(
+            days_back=1, max_results=10
+        )
+        self.assertEqual(len(papers), 1)
+        self.assertEqual(papers[0]["journal"], "Microsystems & Nanoengineering")
+        self.assertEqual(papers[0]["matched_keywords"], ["nanophotonic interface"])
+
 
 if __name__ == "__main__":
     unittest.main()

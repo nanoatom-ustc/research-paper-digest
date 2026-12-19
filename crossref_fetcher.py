@@ -186,7 +186,7 @@ class CrossrefFetcher:
         if not doi or not title:
             return None
 
-        journal = " ".join(item.get("container-title") or []).strip()
+        journal = html.unescape(" ".join(item.get("container-title") or [])).strip()
         abstract = self._clean_abstract(item.get("abstract", ""))
         matched = find_matching_keywords(title, abstract, self.keywords)
         if not matched:

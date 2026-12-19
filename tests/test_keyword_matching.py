@@ -66,6 +66,11 @@ class KeywordMatchingTests(unittest.TestCase):
             ("Measurements of surface forces near a dielectric", "surface force"),
             ("A photonic integrated circuit for quantum networking", "PIC"),
             ("Low-loss PIC for atomic interfaces", "PIC"),
+            ("Reconfigurable nanophotonic interfaces for Rb", "nanophotonic interface"),
+            ("A chip-scale atomic sensing platform", "atomic sensing"),
+            ("Sub-Doppler spectroscopy in alkali vapour", "alkali vapor"),
+            ("Microfabricated vapor cells on silicon nitride", "vapor cell"),
+            ("Wafer-scale vapour cells for clocks", "vapor cell"),
         ]
         for text, keyword in cases:
             with self.subTest(text=text, keyword=keyword):
